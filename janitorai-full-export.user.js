@@ -1,11 +1,13 @@
 // ==UserScript==
 // @name         JanitorAI Full Export
 // @namespace    https://unorouter.com/
-// @version      1.2.4
+// @version      1.2.5
 // @description  Export your whole JanitorAI account: every chat, the character cards, and every lorebook that is reachable, as one JSON file.
 // @author       unorouter
 // @match        https://janitorai.com/*
 // @match        https://www.janitorai.com/*
+// @match        https://jani.com/*
+// @match        https://www.jani.com/*
 // @icon         https://www.google.com/s2/favicons?sz=64&domain=janitorai.com
 // @grant        none
 // @license      MIT
@@ -65,7 +67,7 @@
     }
     // Thrown, not logged and returned: a silent return leaves the button
     // saying "Done" with no file, which reads as a broken export.
-    if (!token) throw new Error("Not logged in to janitorai.com");
+    if (!token) throw new Error("Not logged in to JanitorAI (jani.com)");
 
     const H = {
       accept: "application/json",

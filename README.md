@@ -4,7 +4,7 @@ Tampermonkey userscript that exports your whole JanitorAI account as one JSON fi
 
 Install from Greasy Fork: https://greasyfork.org/en/scripts/593605-janitorai-full-export
 
-Everything runs in your own browser and stays on your device. The script only talks to janitorai.com, the file lands on your disk, and the Uno Chat import writes into a local database inside your browser. Nothing is uploaded to unorouter or anyone else.
+Everything runs in your own browser and stays on your device. The script only talks to JanitorAI (jani.com, formerly janitorai.com), the file lands on your disk, and the Uno Chat import writes into a local database inside your browser. Nothing is uploaded to unorouter or anyone else.
 
 Full guide with desktop and Android steps: https://unorouter.com/en/docs/chat/janitorai-import
 
@@ -13,7 +13,7 @@ Full guide with desktop and Android steps: https://unorouter.com/en/docs/chat/ja
 1. Install a userscript manager. Tampermonkey works on Chrome, Edge, Brave, Firefox, and Firefox for Android.
    https://www.tampermonkey.net/
 2. Open the Greasy Fork page above and click "Install this script".
-3. Go to https://janitorai.com and log in.
+3. Go to https://jani.com and log in.
 4. A pink "Export all" button appears in the bottom right corner. Click it and wait. The button shows progress.
 5. When it finishes, a file named `janitorai-full-YYYY-MM-DD.json` is downloaded.
 
