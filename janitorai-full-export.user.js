@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         JanitorAI Full Export
 // @namespace    https://unorouter.com/
-// @version      1.2.3
+// @version      1.2.4
 // @description  Export your whole JanitorAI account: every chat, the character cards, and every lorebook that is reachable, as one JSON file.
 // @author       unorouter
 // @match        https://janitorai.com/*
@@ -352,6 +352,11 @@
         }
       }
 
+      // first_messages may or may not repeat first_message, so merge and dedupe
+      // rather than slicing off an index that could be a real greeting.
+      const greetings = [...new Set([meta.first_message, ...(meta.first_messages || [])])]
+        .filter((g) => typeof g === "string" && g.trim());
+
       out[c.character_id] = {
         character_id: c.character_id,
         character_name: c.name,
@@ -360,11 +365,10 @@
           description: meta.description || "",
           personality: meta.personality || "",
           scenario: meta.scenario || "",
-          first_mes: meta.first_message || "",
+          first_mes: greetings[0] || "",
           mes_example: meta.example_dialogs || "",
           creator: meta.creator_name || meta.user_name || "",
-          // Every greeting, not just the one this chat opened with.
-          alternate_greetings: (meta.first_messages || []).slice(1),
+          alternate_greetings: greetings.slice(1),
           tags: []
             .concat(meta.tags || [], meta.custom_tags || [])
             .map((t) => (typeof t === "string" ? t : t?.name))
