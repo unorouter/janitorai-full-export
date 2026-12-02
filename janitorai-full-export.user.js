@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         JanitorAI Full Export
 // @namespace    https://unorouter.com/
-// @version      1.2.5
+// @version      1.2.6
 // @description  Export your whole JanitorAI account: every chat, the character cards, and every lorebook that is reachable, as one JSON file.
 // @author       unorouter
 // @match        https://janitorai.com/*
@@ -200,7 +200,14 @@
       }
     };
 
-    const out = {};
+    // Each character becomes its own Blob as soon as it is built, so nothing is
+    // held twice: keeping every character (chats, avatars) in one object until
+    // the end ran a 4,606 character account out of memory right at the save.
+    const pieces = [
+      new Blob([`{"exported_at":${JSON.stringify(new Date().toISOString())},"characters":{`]),
+    ];
+    let written = 0;
+    let books = 0;
     const skipped = [];
     let chatCount = 0;
 
@@ -359,7 +366,7 @@
       const greetings = [...new Set([meta.first_message, ...(meta.first_messages || [])])]
         .filter((g) => typeof g === "string" && g.trim());
 
-      out[c.character_id] = {
+      const entry = {
         character_id: c.character_id,
         character_name: c.name,
         card: {
@@ -387,19 +394,17 @@
         lorebooks,
         chats,
       };
+      pieces.push(
+        new Blob([
+          `${written ? "," : ""}${JSON.stringify(c.character_id)}:${JSON.stringify(entry)}`,
+        ]),
+      );
+      written++;
+      books += lorebooks.length;
     }
 
-    // Written piece by piece: one JSON.stringify of a large account passes the
-    // browser's maximum string length, throws "Invalid string length" at the
-    // very end, and saves nothing.
-    const parts = [
-      `{"exported_at":${JSON.stringify(new Date().toISOString())},"characters":{`,
-    ];
-    Object.entries(out).forEach(([id, value], i) => {
-      parts.push(`${i ? "," : ""}${JSON.stringify(id)}:${JSON.stringify(value)}`);
-    });
-    parts.push(`},"skipped":${JSON.stringify(skipped)}}`);
-    const blob = new Blob(parts, { type: "application/json" });
+    pieces.push(new Blob([`},"skipped":${JSON.stringify(skipped)}}`]));
+    const blob = new Blob(pieces, { type: "application/json" });
     const url = URL.createObjectURL(blob);
     const a = document.createElement("a");
     a.href = url;
@@ -416,7 +421,6 @@
     }, 60000);
     log(`If no file was saved, open this link within a minute: ${url}`);
 
-    const books = Object.values(out).reduce((n, c) => n + c.lorebooks.length, 0);
     log(
       `Done: ${characters.length} characters, ${chatCount} messages, ${books} lorebooks.`,
     );
