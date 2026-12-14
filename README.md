@@ -17,6 +17,8 @@ Full guide with desktop and Android steps: https://unorouter.com/en/docs/chat/ja
 4. A pink "Export all" button appears in the bottom right corner. Click it and wait. The button shows progress.
 5. When it finishes, a file named `janitorai-full-YYYY-MM-DD.json` is downloaded.
 
+Large accounts take a while. Progress is saved after every character, so if the tab reloads, the browser closes or the session runs out, the button offers "Resume" and continues where it stopped. "Start over" throws the saved progress away. Rate limits and network errors are retried on their own, and the button shows the wait. Keep the tab in front, because JanitorAI only renews your login in a visible tab.
+
 On Android only Firefox works, because Chrome for Android has no extensions. In Firefox open the three dots menu, then Add-ons, add Tampermonkey, then follow the same steps. Keep the screen on and stay in Firefox until the export finishes.
 
 ## Import into Uno Chat
