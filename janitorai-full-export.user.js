@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         JanitorAI Full Export
 // @namespace    https://unorouter.com/
-// @version      1.2.7
+// @version      1.2.8
 // @description  Export your whole JanitorAI account: every chat, the character cards, and every lorebook that is reachable, as one JSON file.
 // @author       unorouter
 // @match        https://janitorai.com/*
@@ -57,11 +57,22 @@
   // Read again before every request: the access token lives one hour and the
   // page renews it in this cookie, so a token kept from the start of a long
   // export went stale partway through.
+  // The cookie name carries the supabase project ref, which JanitorAI changed
+  // once (sb-auth-auth-token became sb-<ref>-auth-token), so match any ref.
+  const authCookieName = () => {
+    const names = document.cookie
+      .split("; ")
+      .map((c) => c.slice(0, c.indexOf("=")))
+      .filter((n) => /^sb-[^.]+-auth-token(\.\d+)?$/.test(n));
+    return names.length ? names[0].replace(/\.\d+$/, "") : "";
+  };
   const readToken = () => {
     try {
-      let raw = cookie("sb-auth-auth-token");
+      const name = authCookieName();
+      if (!name) return null;
+      let raw = cookie(name);
       if (!raw) {
-        for (let i = 0, part; (part = cookie(`sb-auth-auth-token.${i}`)); i++) {
+        for (let i = 0, part; (part = cookie(`${name}.${i}`)); i++) {
           raw += part;
         }
       }
@@ -167,7 +178,7 @@
   const runExport = async function (ui) {
     // Thrown, not logged and returned: a silent return leaves the button
     // saying "Done" with no file, which reads as a broken export.
-    if (!readToken()) throw new Error("Not logged in to JanitorAI (jani.com)");
+    if (!readToken()) throw new Error("Not logged in to JanitorAI (open janitorai.com and log in first)");
 
     // The page renews the token only while the tab is in front (supabase
     // pauses its refresh timer in a hidden tab), so an expired token is waited
