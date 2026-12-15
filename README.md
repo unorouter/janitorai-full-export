@@ -38,20 +38,54 @@ A character whose creator hid the definition AND turned proxy access off. Both f
 
 ## Output shape
 
+A complete example with made up data is in [examples/example-export.json](examples/example-export.json).
+
 ```json
 {
-  "exported_at": "2026-08-30T16:00:00.000Z",
+  "exported_at": "2026-12-15T09:00:00.000Z",
   "characters": {
     "<character_id>": {
-      "name": "...",
-      "description": "...",
-      "lorebooks": [],
-      "chats": [{ "id": "...", "persona": {}, "messages": [] }]
+      "character_id": "...",
+      "character_name": "...",
+      "card": {
+        "name": "...",
+        "description": "...",
+        "personality": "...",
+        "scenario": "...",
+        "first_mes": "...",
+        "mes_example": "...",
+        "creator": "...",
+        "alternate_greetings": [],
+        "tags": [],
+        "avatar": "https://...",
+        "avatar_data": "data:image/...;base64,...",
+        "assembled_prompt": null
+      },
+      "lorebooks": [
+        { "id": "...", "title": "...", "entries": [], "scan_depth": 4 }
+      ],
+      "chats": [
+        {
+          "chat_id": 0,
+          "summary": "",
+          "updated_at": "...",
+          "chat_count": 0,
+          "persona": { "name": "...", "appearance": "...", "pronouns": "..." },
+          "messages": [
+            { "id": 0, "is_bot": true, "is_main": true, "message": "...", "created_at": "..." }
+          ]
+        }
+      ]
     }
   },
   "skipped": [{ "character": "...", "what": "definition", "why": "..." }]
 }
 ```
+
+- The card fields follow the Character Card V2 names (`first_mes`, `mes_example`, `alternate_greetings`).
+- `is_main: false` marks a swipe the user did not keep. Skip those for a linear chat.
+- `assembled_prompt` is only filled when the creator hid the definition, and holds the prompt JanitorAI built for a generation.
+- Lorebook entries come through as JanitorAI stores them. A book with `recovered: true` was rebuilt from that prompt, so its entries have no keys and are always on.
 
 ## License
 
